@@ -583,7 +583,7 @@
      * 1. ZERO-KNOWLEDGE VAULTDB CRYPTO & WORKER CLIENT
      * ============================================================================
      */
-    const SALTED_VAULT = {"salt":"PLACEHOLDER","iv":"PLACEHOLDER","cipher":"PLACEHOLDER"};
+    const SALTED_VAULT = {"salt":"ZW3zeJ/UjttgAusCKR1g2Q==","iv":"WA9kxwhzjz4zlfEg","cipher":"IapxCBdzXX1ngjJHYGEjSXQfS4zImNcIe8WxRJfW2F+PZoqyBLkS34GBrB03S1xofkEzg4q2TIohQQ2lgtMyMmq43iEEjDeKQb6877bhRJ+LY0yJLA=="};
     let currentItems = [];
     let activeFilter = 'all';
     let searchQuery = '';
@@ -1849,5 +1849,38 @@
       });
     };
   </script>
+
+<script>
+/* AUTOGIT_IOS_CELLULAR_SHIM */
+(function() {
+  if (window.__autogitIosShimInstalled) return;
+  window.__autogitIosShimInstalled = true;
+  const origFetch = window.fetch.bind(window);
+  window.fetch = async function(input, init) {
+    const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    const isWorkerCall = /vayehee\.org|workers\.dev/i.test(urlStr);
+    if (!isWorkerCall) return origFetch(input, init);
+
+    const method = ((init && init.method) || (typeof input !== 'string' && input && input.method) || 'GET').toUpperCase();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const cleanInit = { ...(init || {}), cache: 'no-store' };
+        const res = await origFetch(urlStr, cleanInit);
+        return res;
+      } catch (err) {
+        if (attempt === 0) {
+          await new Promise(r => setTimeout(r, 350));
+          continue;
+        }
+        if (method === 'GET') {
+          const bustUrl = urlStr + (urlStr.includes('?') ? '&' : '?') + '_ios_t=' + Date.now();
+          return origFetch('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(bustUrl), { cache: 'no-store' });
+        }
+        throw err;
+      }
+    }
+  };
+})();
+</script>
 </body>
 </html>
